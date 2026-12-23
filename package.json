@@ -1,0 +1,53 @@
+{
+  "name": "local-backup-guard",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "main": "lib/index.js",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "dsh": ">=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-alpha.1 <0.4.0-0"
+  },
+  "dshGo": {
+    "v": 1,
+    "title": {
+      "zh": "dsh-go备份",
+      "en": "dsh-go Backup"
+    },
+    "icon": "downloads",
+    "capabilities": [
+      "hooks",
+      "before-send"
+    ],
+    "contributes": {
+      "composer.strip": [
+        {
+          "id": "backup-reminder",
+          "icon": "downloads",
+          "text": "更新后先备份",
+          "panel": "backup-guide"
+        }
+      ],
+      "panels": [
+        {
+          "id": "backup-guide",
+          "title": {
+            "zh": "dsh-go备份",
+            "en": "dsh-go Backup"
+          },
+          "icon": "warning",
+          "placement": [
+            "session.tab",
+            "features",
+            "chat.panel"
+          ],
+          "presentation": "sheet"
+        }
+      ]
+    }
+  }
+}
