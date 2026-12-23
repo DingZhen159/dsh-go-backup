@@ -10,16 +10,50 @@
 备份文件存到手机 `下载/DSH-Go/backups/`，全量备份 `dsh-go备份-全量-…` 保留最近 5 份，自选备份 `dsh-go备份-自选-…` 单独保留最近 3 份，互不挤占。
 凭据、登录态和令牌不会放进备份包。
 
+## 运行环境
+
+| 项 | 要求 |
+| --- | --- |
+| DSH | `>=0.2.1-rc.2 <0.3.0-0` 或 `>=0.3.0-alpha.1 <0.4.0-0`（当前 0.3.0-rc.2） |
+| dsh-go | 带 dsh-go 桥接（`/etc/dsh-app/runtime.json` 存在）的版本；原生面板、状态条、发送前钩子需要桥接支持 v1.5 |
+| 系统 | Android，proot 内的 Ubuntu（`/sdcard` 挂载可用）；需要 `tar`、`gzip` |
+| 数据 | 能读 `$DSH_HOME/dsh-app/diagnostics.md`（App 写的版本快照） |
+
+本插件使用的能力：`hooks`（回前台刷新）、`before-send`（发送前确认，默认关，需手动授权）、`composer.strip`、`panels`。
+只在 dsh-go 手机原生界面显示；网页版/桌面端没有原生面板。
+
 ## 安装
+
+从 Release 下载 `local-backup-guard-<版本>.tgz`，然后：
+
+```sh
+dsh plugin --profile web add local-backup-guard-0.4.0.tgz
+```
+
+也可以直接装仓库目录：
 
 ```sh
 dsh plugin --profile web add /path/to/dsh-go-backup-plugin
 ```
 
-重启引擎后生效。插件面板在对话详情页的「插件」页签里。
+装完重启引擎生效。插件面板在 对话详情页 › 插件 › dsh-go备份。
 
-## 说明
+## 常见问题
 
-- 只支持 dsh-go 的原生界面（`ctx.dshGo`）；宿主没有桥接时只有普通插件，不显示原生面板。
-- 更新清单和当前版本来自 App 写入的 `$DSH_HOME/dsh-app/diagnostics.md`。
-- 本插件不联网上传任何数据，除了定时读取官方更新清单。
+**面板不显示 / 状态条不出现**
+确认引擎已重启、`dsh plugin --profile web list` 里有 `local-backup-guard`；确认 App 是带原生桥接的版本，且当前主机是本机引擎（远程/Relay 只有工具卡）。
+
+**一直没有“发现新版本”**
+插件读 `https://dl.chimneys.ai/update.json` 和 `diagnostics.md` 里的 App 版本，每 6 小时查一次，回前台也会查；面板里点「检查新版本」可立即查。线上版本没比当前新就不会提醒。网络不通时状态会停在“上次检查”的时间。
+
+**自动备份后，自选备份不见了**
+不会。全量和自选分开计数：全量保留最近 5 份，自选保留最近 3 份；自动/定时备份只做全量。手动勾全部内容再点「备份所选」会按全量处理。
+
+**备份失败**
+看 toast 的错误文字。常见原因：`/sdcard/Download/DSH-Go` 写不进去、存储空间不足、`tar` 不可用。失败时会记一次尝试时间，15 分钟后才会重试自动备份。备份包不含 `.credentials.yaml`、`.workbuddy-auth*.json` 等凭据。
+
+**发送前确认窗不弹**
+要在「插件 › dsh-go备份 › 详情」里打开「发送前检查消息」；只会在检测到新版本安装后的第一次发消息时弹一次。
+
+**卸载**
+`dsh plugin --profile web remove local-backup-guard`。已生成的备份在 `下载/DSH-Go/backups/`，卸载不会删。
