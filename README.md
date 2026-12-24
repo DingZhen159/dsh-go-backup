@@ -5,10 +5,13 @@
 - **新版本提醒**：每 6 小时检查一次官方更新清单（`dl.chimneys.ai/update.json`），发现新版本先自动全部备份一份；装完新版本后也会提醒。
 - **定时备份**：可选关闭 / 每天 / 每 3 天 / 每周，到点自动全部备份。
 - **手动备份**：全部备份，或勾选要备份的内容（对话记录、工作区、附件、设置与插件）。
+- **查看与恢复备份**：面板里列出最近的备份包、大小和选中状态；点选后点「恢复备份」，会先自动把当前数据另存一份，再把备份包解回原位置，重启引擎生效。
 - **发送前确认窗**：升级后第一次发消息时弹原生确认窗提醒先备份（需在插件详情里授权「发送前检查消息」）。
 
 备份文件存到手机 `下载/DSH-Go/backups/`，全量备份 `dsh-go备份-全量-…` 保留最近 5 份，自选备份 `dsh-go备份-自选-…` 单独保留最近 3 份，互不挤占。
 凭据、登录态和令牌不会放进备份包。
+
+「设置与插件」还会带上 `dsh-go/ui.json`、`dsh-go/ask.json`、`dsh-go/exam-helper` 和 `.agent-presets`。
 
 ## 运行环境
 
@@ -27,7 +30,7 @@
 从 Release 下载 `local-backup-guard-<版本>.tgz`，然后：
 
 ```sh
-dsh plugin --profile web add local-backup-guard-0.4.0.tgz
+dsh plugin --profile web add local-backup-guard-0.5.0.tgz
 ```
 
 也可以直接装仓库目录：
@@ -57,3 +60,6 @@ dsh plugin --profile web add /path/to/dsh-go-backup-plugin
 
 **卸载**
 `dsh plugin --profile web remove local-backup-guard`。已生成的备份在 `下载/DSH-Go/backups/`，卸载不会删。
+
+**恢复备份会怎样**
+面板「最近备份」里点一条选中，再点「恢复备份」确认。恢复前会先自动全量备份当前数据，恢复完成后重启引擎生效；备份包只允许还原 `root/.dsh` 与 `root/workspace` 下的路径。
